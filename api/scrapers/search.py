@@ -130,6 +130,7 @@ def parse_search_results(html) -> dict:
 
         entry = {
             "id": entity_id,
+            "type": entity_type,
             "name": name,
             "img": img,
             "description": description,
