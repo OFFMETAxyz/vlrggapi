@@ -37,4 +37,22 @@ class APIKeyMiddleware(BaseHTTPMiddleware):
                 status_code=401,
                 content={"error": "Invalid API key"},
             )
-        return await call_next(request)
+        response = await call_next(request)
+        cache_control = response.headers.get("Cache-Control")
+        if cache_control:
+            response.headers["Cache-Control"] = _private_cache_control(cache_control)
+        return response
+
+
+def _private_cache_control(value: str) -> str:
+    """A keyed response must never be stored by a shared cache: upstream marks
+    cached reads ``public, s-maxage=…`` for an open API, which behind auth would
+    let a CDN serve one caller's response to anyone. Keep the browser freshness
+    directives, swap ``public`` for ``private`` and drop ``s-maxage``."""
+    kept = []
+    for directive in value.split(","):
+        d = directive.strip()
+        low = d.lower()
+        if d and low not in ("public", "private") and not low.startswith("s-maxage"):
+            kept.append(d)
+    return ", ".join(["private", *kept])

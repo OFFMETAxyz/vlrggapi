@@ -359,7 +359,18 @@ async def test_non_get_methods_are_rejected(method):
 def test_middleware_order_is_cors_rate_limit_conditional_get():
     classes = [middleware.cls for middleware in app.user_middleware]
 
-    assert classes[:3] == [CORSMiddleware, RateLimitMiddleware, ConditionalGetMiddleware]
+    # Fork: Bearer auth (outside the rate limiter) and noindex sit between CORS
+    # and the rate limiter; the upstream relative order is unchanged.
+    from main import NoIndexMiddleware
+    from utils.auth_middleware import APIKeyMiddleware
+
+    assert classes == [
+        CORSMiddleware,
+        APIKeyMiddleware,
+        NoIndexMiddleware,
+        RateLimitMiddleware,
+        ConditionalGetMiddleware,
+    ]
 
 
 # ---------------------------------------------------------------------------

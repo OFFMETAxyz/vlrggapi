@@ -48,7 +48,8 @@ app = FastAPI(
 # Starlette inserts each add_middleware() call at index 0 and builds the stack
 # by wrapping in reverse, so the last one added is the outermost. Registration
 # below is therefore innermost-first, giving (outermost -> innermost):
-#   CORSMiddleware -> APIKeyMiddleware -> RateLimitMiddleware -> ConditionalGetMiddleware
+#   CORSMiddleware -> APIKeyMiddleware -> NoIndexMiddleware -> RateLimitMiddleware
+#   -> ConditionalGetMiddleware
 # CORS must stay outermost so even a 429 or 401 is readable by browsers instead
 # of surfacing as an opaque network error. Auth runs before the rate limiter so
 # unauthenticated floods get a cheap 401 without consuming rate-limit budget.
